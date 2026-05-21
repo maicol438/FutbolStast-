@@ -9,7 +9,7 @@ services:
     region: oregon
     plan: free
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: node src/migrate.js && npm start
     healthCheckPath: /api/health
     autoDeploy: true          # Se activa tras cada push al branch main
 

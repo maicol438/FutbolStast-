@@ -4,7 +4,7 @@
   "description": "API para gestión de tablas de posiciones de fútbol",
   "main": "src/app.js",
   "scripts": {
-    "start": "node src/app.js",
+    "start": "node src/migrate.js && node src/app.js",
     "dev": "nodemon src/app.js",
     "test": "jest --runInBand --detectOpenHandles"
   },
