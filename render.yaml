@@ -27,6 +27,5 @@ services:
 # —- Base de datos PostgreSQL gestionada por Render ——————————————
 databases:
   - name: futbol-stats-db
-    user: postgres
     region: oregon
     plan: free
