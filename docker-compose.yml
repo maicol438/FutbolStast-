@@ -1,0 +1,39 @@
+services:
+  backend:
+    build: .
+    container_name: futbol-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # ✅ ERROR 5 CORREGIDO: Cambiado 'localhost' por 'db_futbol' (nombre del servicio Docker)
+      - DATABASE_URL=postgresql://postgres:password123@db_futbol:5432/futbol_db
+      - NODE_ENV=production
+      - DB_SSL=false
+    depends_on:
+      db_futbol:
+        condition: service_healthy
+    restart: on-failure
+
+  db_futbol:
+    image: postgres:15-alpine
+    container_name: futbol-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: futbol_db
+    ports:
+      - "5432:5432"
+    volumes:
+      # ✅ ERROR 6 CORREGIDO: Ruta cambiada de /data/db (MongoDB) → /var/lib/postgresql/data (Postgres)
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

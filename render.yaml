@@ -1,0 +1,34 @@
+# render.yaml — Blueprint de infraestructura para Render
+# Despliega automáticamente el backend + PostgreSQL gestionado
+
+services:
+  # ── Backend Node.js ──────────────────────────────────────────
+  - type: web
+    name: futbol-stats-pro
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true          # Se activa tras cada push al branch main
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DB_SSL
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: futbol-stats-db
+          property: connectionString
+
+# ── Base de datos PostgreSQL gestionada por Render ────────────
+databases:
+  - name: futbol-stats-db
+    databaseName: futbol_db
+    user: postgres
+    region: oregon
+    plan: free

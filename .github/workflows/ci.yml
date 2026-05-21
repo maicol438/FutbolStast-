@@ -1,0 +1,69 @@
+# ✅ ERROR 7 CORREGIDO: El archivo ci.yml no existía. Se crea con:
+#   - Servicio temporal de PostgreSQL en GitHub Actions
+#   - Inyección correcta de NODE_ENV=test y DATABASE_URL
+#   - Comandos de instalación y test correctos
+
+name: CI - FutbolStats Pro
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: 🧪 Pruebas Unitarias
+    runs-on: ubuntu-latest
+
+    # Servicio temporal de PostgreSQL para los tests
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password123
+          POSTGRES_DB: futbol_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Variables de entorno inyectadas correctamente para que los tests pasen
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:password123@localhost:5432/futbol_db
+
+    steps:
+      - name: 📥 Checkout del código
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm install
+
+      - name: ✅ Ejecutar suite de pruebas (Jest)
+        run: npm test
+
+  build:
+    name: 🐳 Build Docker Image
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: 📥 Checkout del código
+        uses: actions/checkout@v4
+
+      - name: 🏗️ Build de imagen Docker
+        run: docker build -t futbol-stats-pro:latest .
+
+      - name: ✅ Verificar imagen construida
+        run: docker images futbol-stats-pro
